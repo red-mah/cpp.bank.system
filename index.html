@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Bank System</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #0b1120;
+      color: #f1f5f9;
+      padding: 24px;
+    }
+    .box {
+      max-width: 780px;
+      margin: auto;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    input, button {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: none;
+      margin: 4px;
+    }
+    button {
+      background: #38bdf8;
+      color: #0b1120;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .row {
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+    pre {
+      background: #020617;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>نظام حسابات بنكية — C++ (Pointers + vector + OOP)</h2>
+    <div>
+      <input id="ownerInput" type="text" placeholder="اسم صاحب الحساب" />
+      <input id="balInput" type="number" placeholder="الرصيد الابتدائي" />
+      <button onclick="addAcc()">إنشاء حساب</button>
+    </div>
+    <div style="margin-top: 10px;">
+      <input id="accIdInput" type="number" placeholder="رقم الحساب (مثلاً 1001)" />
+      <input id="amountInput" type="number" placeholder="المبلغ" />
+      <button onclick="doOp('deposit')">إيداع</button>
+      <button onclick="doOp('withdraw')">سحب</button>
+    </div>
+    <div id="output"></div>
+    <pre><code>struct Account { int id; std::string owner; double balance; };
+// findAccount returns Account* (pointer) or nullptr, used by deposit() and withdraw()</code></pre>
+  </div>
+
+  <script>
+    let nextId = 1001;
+    const accounts = [];
+
+    function render() {
+      const out = document.getElementById("output");
+      out.innerHTML = accounts.map(a =>
+        <div class="row">#${a.id} | ${a.owner} | الرصيد: ${a.balance}</div>
+      ).join("");
+    }
+
+    function addAcc() {
+      const owner = document.getElementById("ownerInput").value.trim();
+      const bal = parseFloat(document.getElementById("balInput").value);
+      if (!owner || isNaN(bal) || bal < 0) return;
+      accounts.push({ id: nextId++, owner, balance: bal });
+      document.getElementById("ownerInput").value = "";
+      document.getElementById("balInput").value = "";
+      render();
+    }
+
+    function doOp(type) {
+      const id = parseInt(document.getElementById("accIdInput").value, 10);
+      const amt = parseFloat(document.getElementById("amountInput").value);
+      const acc = accounts.find(x => x.id === id);
+      if (!acc || isNaN(amt) || amt <= 0) return;
+      if (type === "deposit") acc.balance += amt;
+      if (type === "withdraw" && amt <= acc.balance) acc.balance -= amt;
+      render();
+    }
+  </script>
+</body>
+</html>
