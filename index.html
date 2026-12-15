@@ -6,23 +6,44 @@
   <title>C++ Bank System</title>
   <style>
     body {
-      font-family: Tahoma, Arial, sans-serif;
       background: #0b1120;
-      color: #f1f5f9;
-      padding: 24px;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+      margin: 0;
     }
     .box {
-      max-width: 780px;
-      margin: auto;
       background: #1e293b;
-      padding: 20px;
+      padding: 24px;
       border-radius: 12px;
+      width: 100%;
+      max-width: 650px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    h2 {
+      margin-top: 0;
+      text-align: center;
+      color: #38bdf8;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     input, button {
-      padding: 8px 12px;
+      padding: 10px 14px;
       border-radius: 6px;
       border: none;
-      margin: 4px;
+      font-size: 14px;
+    }
+    input {
+      flex: 1;
+      min-width: 140px;
+      background: #f8fafc;
+      color: #0f172a;
     }
     button {
       background: #38bdf8;
@@ -30,11 +51,21 @@
       font-weight: bold;
       cursor: pointer;
     }
+    button:hover {
+      background: #7dd3fc;
+    }
     .row {
       background: #0f172a;
-      padding: 10px;
+      padding: 12px;
       border-radius: 6px;
       margin-top: 8px;
+      border-right: 4px solid #38bdf8;
+    }
+    .msg {
+      color: #f87171;
+      font-size: 14px;
+      margin: 8px 0;
+      min-height: 20px;
     }
     pre {
       background: #020617;
@@ -44,6 +75,8 @@
       direction: ltr;
       text-align: left;
       margin-top: 16px;
+      color: #94a3b8;
+      font-size: 13px;
     }
   </style>
 </head>
@@ -51,17 +84,22 @@
   <div class="box">
     <h2>نظام حسابات بنكية — C++ (Pointers + vector + OOP)</h2>
 
+    <div class="controls">
       <input id="ownerInput" type="text" placeholder="اسم صاحب الحساب" />
       <input id="balInput" type="number" placeholder="الرصيد الابتدائي" />
-      <button onclick="addAcc()">إنشاء حساب</button>
+      <button type="button" onclick="addAcc()">إنشاء حساب</button>
     </div>
-    <div style="margin-top: 10px;">
+
+    <div class="controls">
       <input id="accIdInput" type="number" placeholder="رقم الحساب (مثلاً 1001)" />
       <input id="amountInput" type="number" placeholder="المبلغ" />
-      <button onclick="doOp('deposit')">إيداع</button>
-      <button onclick="doOp('withdraw')">سحب</button>
+      <button type="button" onclick="doOp('deposit')">إيداع</button>
+      <button type="button" onclick="doOp('withdraw')">سحب</button>
     </div>
+
+    <div id="msg" class="msg"></div>
     <div id="output"></div>
+
     <pre><code>struct Account { int id; std::string owner; double balance; };
 // findAccount returns Account* (pointer) or nullptr, used by deposit() and withdraw()</code></pre>
   </div>
@@ -70,30 +108,59 @@
     let nextId = 1001;
     const accounts = [];
 
+    function showMsg(text) {
+      document.getElementById("msg").textContent = text;
+    }
+
     function render() {
       const out = document.getElementById("output");
-      out.innerHTML = accounts.map(a =>
-        <div class="row">#${a.id} | ${a.owner} | الرصيد: ${a.balance}</div>
-      ).join("");
+      out.innerHTML = accounts.map(function(a) {
+        return '<div class="row">#' + a.id + ' | ' + a.owner + ' | الرصيد: ' + a.balance + '</div>';
+      }).join("");
     }
 
     function addAcc() {
       const owner = document.getElementById("ownerInput").value.trim();
       const bal = parseFloat(document.getElementById("balInput").value);
-      if (!owner || isNaN(bal) || bal < 0) return;
-      accounts.push({ id: nextId++, owner, balance: bal });
+
+      if (!owner) {
+        showMsg("أدخل اسم صاحب الحساب أولاً.");
+        return;
+      }
+      if (isNaN(bal) || bal < 0) {
+        showMsg("أدخل رصيداً ابتدائياً صحيحاً (0 أو أكثر).");
+        return;
+      }
+
+      accounts.push({ id: nextId++, owner: owner, balance: bal });
       document.getElementById("ownerInput").value = "";
       document.getElementById("balInput").value = "";
+      showMsg("");
       render();
     }
 
     function doOp(type) {
       const id = parseInt(document.getElementById("accIdInput").value, 10);
       const amt = parseFloat(document.getElementById("amountInput").value);
-      const acc = accounts.find(x => x.id === id);
-      if (!acc || isNaN(amt) || amt <= 0) return;
+      const acc = accounts.find(function(x) { return x.id === id; });
+      if (!acc) {
+        showMsg("رقم الحساب غير موجود.");
+        return;
+      }
+      if (isNaN(amt) || amt <= 0) {
+        showMsg("أدخل مبلغاً أكبر من الصفر.");
+        return;
+      }
+      if (type === "withdraw" && amt > acc.balance) {
+        showMsg("الرصيد غير كافٍ للسحب.");
+        return;
+      }
+
       if (type === "deposit") acc.balance += amt;
-      if (type === "withdraw" && amt <= acc.balance) acc.balance -= amt;
+      if (type === "withdraw") acc.balance -= amt;
+
+      document.getElementById("amountInput").value = "";
+      showMsg("");
       render();
     }
   </script>
