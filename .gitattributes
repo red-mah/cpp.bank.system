@@ -1,6 +1,4 @@
 * text=auto
-
-# Ignore frontend files so GitHub detects the main programming language
+src/** linguist-language=C++
 *.html linguist-detectable=false
 *.css linguist-detectable=false
-*.js linguist-detectable=false
