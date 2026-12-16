@@ -1,2 +1,6 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+
+# Ignore frontend files so GitHub detects the main programming language
+*.html linguist-detectable=false
+*.css linguist-detectable=false
+*.js linguist-detectable=false
